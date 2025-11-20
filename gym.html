@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" class="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FitTracker Pro - V15 安全連線版</title>
+    <title>FitTracker Pro - V19 雙 AI 引擎版 (Formatted)</title>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -11,130 +11,266 @@
 
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     colors: {
-                        slate: { 50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 300: '#cbd5e1', 400: '#94a3b8', 500: '#64748b', 600: '#475569', 700: '#334155', 800: '#1e293b' },
-                        teal: { 50: '#f0fdfa', 100: '#ccfbf1', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e' },
+                        slate: { 50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 300: '#cbd5e1', 400: '#94a3b8', 500: '#64748b', 600: '#475569', 700: '#334155', 800: '#1e293b', 900: '#0f172a' },
+                        teal: { 50: '#f0fdfa', 100: '#ccfbf1', 400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e' },
+                        cyan: { 50: '#ecfeff', 100: '#cffafe', 500: '#06b6d4', 600: '#0891b2' },
+                        blue: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb' },
+                        indigo: { 50: '#eef2ff', 100: '#e0e7ff', 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' },
+                        purple: { 50: '#faf5ff', 100: '#f3e8ff', 500: '#a855f7', 600: '#9333ea' },
+                        fuchsia: { 50: '#fdf4ff', 100: '#fae8ff', 500: '#d946ef' },
                         rose: { 50: '#fff1f2', 100: '#ffe4e6', 400: '#fb7185', 500: '#f43f5e', 600: '#e11d48' },
-                        indigo: { 50: '#eef2ff', 500: '#6366f1', 600: '#4f46e5' },
-                        orange: { 50: '#fff7ed', 500: '#f97316' }
+                        orange: { 50: '#fff7ed', 100: '#ffedd5', 500: '#f97316', 600: '#ea580c' },
+                        amber: { 50: '#fffbeb', 100: '#fef3c7', 500: '#f59e0b' },
+                        emerald: { 500: '#10b981', 600: '#059669' } // OpenAI Green
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.4s ease-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(8px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
                     }
                 }
             }
         }
     </script>
     <style>
-        body { background-color: #f1f5f9; }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-        .input-minimal { @apply bg-transparent border-b border-slate-200 focus:border-teal-500 outline-none py-1 px-1 text-center w-full transition-colors; }
-        .nav-item { @apply flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 font-medium text-sm cursor-pointer; }
-        .nav-item.active { @apply bg-teal-50 text-teal-700 font-bold shadow-sm; }
-        .nav-item:not(.active) { @apply text-slate-500 hover:bg-slate-50 hover:text-slate-700; }
-        .stat-input-group { @apply bg-slate-50 rounded-lg p-2 border border-slate-100 flex flex-col items-center justify-center; }
-        .stat-input-label { @apply text-[10px] font-bold text-slate-400 uppercase mb-1; }
-        .stat-input-field { @apply w-full bg-white border-none rounded py-1 text-center font-bold text-slate-700 outline-none focus:ring-2 focus:ring-teal-500 text-sm; }
+        body {
+            @apply transition-colors duration-300;
+        }
+
+        /* Light Mode Background */
+        html.light body {
+            background: linear-gradient(135deg, #f5f3ff 0%, #fff1f2 100%);
+        }
+
+        /* Dark Mode Background */
+        html.dark body {
+            background: #0f172a;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        html.dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+
+        /* Component Classes */
+        .card-panel {
+            @apply bg-white/80 dark:bg-slate-800/90 backdrop-blur-md rounded-3xl shadow-lg border border-white/50 dark:border-slate-700/50 transition-all duration-300;
+        }
+
+        .nav-item {
+            @apply flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-200 font-medium text-sm cursor-pointer text-slate-500 dark:text-slate-400 hover:bg-white/50 dark:hover:bg-slate-700/50 hover:text-primary-600 dark:hover:text-neon-400;
+        }
+
+        .nav-item.active {
+            @apply bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/30 dark:shadow-neon-500/20 font-bold ring-0;
+        }
+
+        html.dark .nav-item.active {
+            @apply bg-gradient-to-r from-neon-500 to-blue-600 text-white;
+        }
+
+        .input-field {
+            @apply w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 outline-none focus:ring-2 focus:ring-primary-400 dark:focus:ring-neon-400 focus:border-transparent transition-all;
+        }
+
+        .btn-primary {
+            @apply bg-gradient-to-r from-primary-600 to-accent-600 dark:from-neon-500 dark:to-blue-600 text-white shadow-lg shadow-primary-500/20 dark:shadow-neon-500/20 transition-all active:scale-95 hover:brightness-110;
+        }
+
+        /* Color Aliases */
+        .text-primary-600 { @apply text-violet-600; }
+        .text-neon-400 { @apply text-cyan-400; }
+        .text-accent-500 { @apply text-pink-500; }
+        .bg-primary-500 { @apply bg-violet-500; }
+        .bg-neon-500 { @apply bg-cyan-500; }
+        .border-primary-400 { @apply border-violet-400; }
+        .border-neon-400 { @apply border-cyan-400; }
+
+        .stat-input-group {
+            @apply bg-white dark:bg-slate-900 rounded-xl p-2 border border-slate-200 dark:border-slate-700 flex flex-col items-center justify-center shadow-sm transition-all hover:shadow-md;
+        }
+
+        .stat-input-field {
+            @apply w-full bg-transparent border-none rounded py-1 text-center font-bold outline-none focus:ring-0 text-sm text-slate-700 dark:text-slate-200;
+        }
+
+        .input-minimal {
+            @apply bg-transparent border-b border-slate-200 dark:border-slate-600 focus:border-primary-500 dark:focus:border-neon-400 outline-none py-1 px-1 text-center w-full transition-colors text-slate-700 dark:text-slate-200;
+        }
     </style>
 </head>
-<body class="text-slate-700 font-sans h-screen flex overflow-hidden selection:bg-teal-100">
+<body class="font-sans h-screen flex overflow-hidden selection:bg-violet-200 dark:selection:bg-cyan-900 text-slate-700 dark:text-slate-200">
 
     <div id="app" class="flex w-full h-full">
 
-        <aside class="w-64 bg-white border-r border-slate-200 flex-shrink-0 flex flex-col h-full hidden md:flex z-20 shadow-sm">
-            <div class="p-6 border-b border-slate-100">
-                <h1 class="text-2xl font-bold tracking-tight text-slate-800 flex items-center gap-2">
-                    <span class="bg-teal-500 text-white w-8 h-8 rounded-lg flex items-center justify-center text-lg">💪</span>
-                    FIT <span class="text-teal-500">PRO</span>
+        <aside class="w-72 bg-white/50 dark:bg-slate-900/50 backdrop-blur-xl border-r border-white/50 dark:border-slate-800 flex-shrink-0 flex flex-col h-full hidden md:flex z-20 relative transition-colors duration-300">
+            <div class="p-8">
+                <h1 class="text-3xl font-black tracking-tight flex items-center gap-3">
+                    <span class="bg-gradient-to-br from-primary-500 to-accent-500 dark:from-neon-400 dark:to-blue-500 text-white w-10 h-10 rounded-2xl flex items-center justify-center text-xl shadow-lg shadow-primary-500/30">💪</span>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-slate-800 to-slate-600 dark:from-white dark:to-slate-400">FIT</span>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-500 to-accent-500 dark:from-neon-400 dark:to-blue-400">PRO</span>
                 </h1>
-                <p class="text-xs text-slate-400 mt-2 pl-1">V15 安全連線版</p>
+                <p class="text-xs font-bold text-slate-400 mt-2 pl-1 uppercase tracking-widest">V19 Dual Engine</p>
             </div>
-            <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+            <nav class="flex-1 px-4 space-y-2 overflow-y-auto">
                 <div @click="switchTab('dashboard')" class="nav-item" :class="{ active: activeTab === 'dashboard' }"><span class="text-lg">📊</span> 總覽儀表板</div>
                 <div @click="switchTab('log')" class="nav-item" :class="{ active: activeTab === 'log' }"><span class="text-lg">📝</span> 新增紀錄</div>
                 <div @click="switchTab('plan')" class="nav-item" :class="{ active: activeTab === 'plan' }"><span class="text-lg">📅</span> 課表排程</div>
                 <div @click="switchTab('profile')" class="nav-item" :class="{ active: activeTab === 'profile' }"><span class="text-lg">👤</span> 個人設定</div>
             </nav>
-            <div class="p-4 border-t border-slate-100 bg-slate-50">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold">{{ profile.gender === 'male' ? 'M' : 'F' }}</div>
+            <div class="p-6 mt-auto border-t border-slate-200/50 dark:border-slate-800">
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex items-center justify-between mb-4">
                     <div>
-                        <div class="text-sm font-bold text-slate-700">{{ profile.weight }}kg / {{ profile.bodyFat }}%</div>
-                        <div class="text-xs text-slate-500">BMR: {{ profile.bmr }} kcal</div>
+                        <div class="text-[10px] font-bold text-slate-400 uppercase">BMR</div>
+                        <div class="text-lg font-black text-primary-600 dark:text-neon-400">{{ profile.bmr }} <span class="text-xs font-medium text-slate-400">kcal</span></div>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center font-bold text-sm border border-slate-200 dark:border-slate-600">
+                        {{ profile.gender === 'male' ? 'M' : 'F' }}
                     </div>
                 </div>
+                <button @click="toggleTheme" class="w-full py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors flex items-center justify-center gap-2">
+                    <span>{{ isDarkMode ? '🌙 夜間模式' : '🌞 日間模式' }}</span>
+                </button>
             </div>
         </aside>
 
-        <main class="flex-1 flex flex-col h-full overflow-hidden bg-slate-50 relative">
-            <header class="md:hidden bg-white h-14 flex items-center justify-between px-4 border-b border-slate-200 shrink-0"><h1 class="font-bold text-slate-800">FIT <span class="text-teal-500">PRO</span></h1><div class="text-xs text-slate-400">BMR: {{ profile.bmr }}</div></header>
+        <main class="flex-1 flex flex-col h-full overflow-hidden relative">
+            <header class="md:hidden h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md flex items-center justify-between px-4 border-b border-slate-200 dark:border-slate-800 shrink-0 z-30">
+                <h1 class="font-black text-xl text-slate-800 dark:text-white">FIT<span class="text-primary-500 dark:text-neon-400">PRO</span></h1>
+                <button @click="toggleTheme" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">{{ isDarkMode ? '🌙' : '🌞' }}</button>
+            </header>
 
-            <div class="flex-1 overflow-y-auto p-4 md:p-8 space-y-8">
-                <div v-show="activeTab === 'dashboard'" class="space-y-6 max-w-7xl mx-auto animate-fade-in">
+            <div class="flex-1 overflow-y-auto p-4 md:p-8 lg:p-10 space-y-8 scroll-smooth">
+                
+                <div v-show="activeTab === 'dashboard'" class="space-y-8 max-w-7xl mx-auto animate-fade-in">
                     <div class="flex justify-between items-end">
-                        <div><h2 class="text-2xl font-bold text-slate-800">總覽儀表板</h2><p class="text-sm text-slate-500 mt-1">{{ todayDateStr }} • {{ todayWeekdayStr }}</p></div>
-                        <button @click="switchTab('log')" class="hidden md:flex bg-slate-800 hover:bg-slate-700 text-white px-5 py-2 rounded-lg font-medium transition-colors shadow-lg shadow-slate-200 items-center gap-2"><span>+</span> 快速紀錄</button>
+                        <div>
+                            <h2 class="text-4xl font-black text-slate-800 dark:text-white tracking-tight">Dashboard</h2>
+                            <p class="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">{{ todayDateStr }} • {{ todayWeekdayStr }}</p>
+                        </div>
+                        <button @click="switchTab('log')" class="hidden md:flex btn-primary px-6 py-3 rounded-xl font-bold items-center gap-2">
+                            <span>+</span> 快速紀錄
+                        </button>
                     </div>
 
-                    <div class="bg-gradient-to-r from-slate-800 to-slate-700 rounded-2xl shadow-lg text-white p-6 relative overflow-hidden">
-                        <div class="absolute top-0 right-0 p-6 opacity-10 text-8xl">🤖</div>
-                        <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6">
-                            <div class="md:col-span-1 border-b md:border-b-0 md:border-r border-slate-600 pb-4 md:pb-0 md:pr-6">
-                                <div class="text-xs font-bold text-teal-400 uppercase tracking-wider mb-1">今日訓練菜單</div>
-                                <div class="text-2xl font-bold mb-1">{{ todayPlan.focus || '未設定' }}</div>
-                                <div class="text-sm text-slate-300">{{ todayPlan.items || '請至課表頁面設定' }}</div>
+                    <div class="relative overflow-hidden rounded-3xl p-8 text-white shadow-2xl transition-all duration-500 group" 
+                         :class="isDarkMode ? 'bg-gradient-to-br from-slate-800 via-slate-900 to-black border border-slate-700' : 'bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-500 shadow-primary-500/30'">
+                        <div class="absolute top-0 right-0 p-10 opacity-10 text-9xl font-serif rotate-12 select-none">Ai</div>
+                        <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+                            <div class="md:col-span-1 border-b md:border-b-0 md:border-r border-white/20 pb-6 md:pb-0 md:pr-8">
+                                <div class="text-xs font-bold opacity-70 uppercase tracking-widest mb-2 flex items-center gap-2"><span class="bg-white/20 p-1 rounded">📅</span> 今日菜單</div>
+                                <div class="text-3xl font-black mb-2 tracking-tight">{{ todayPlan.focus || '休息日' }}</div>
+                                <div class="text-sm font-medium opacity-80">{{ todayPlan.items || '請至課表頁面設定' }}</div>
                             </div>
                             <div class="md:col-span-2 flex flex-col">
-                                <div class="flex items-center justify-between mb-2">
-                                    <div class="flex items-center gap-2"><span class="text-lg">🧠</span><div class="text-xs font-bold text-teal-400 uppercase tracking-wider">Gemini 賽前戰略 ({{ apiModel }})</div></div>
+                                <div class="flex items-center justify-between mb-4">
                                     <div class="flex items-center gap-2">
-                                        <span v-if="cacheHit" class="text-[10px] bg-slate-600/50 px-2 py-1 rounded text-slate-300">已使用快取</span>
-                                        <button @click="fetchPreWorkoutAdvice(true)" class="text-xs bg-slate-600 hover:bg-slate-500 px-2 py-1 rounded text-white flex items-center gap-1" :disabled="isAiLoading">
-                                            <span v-if="isAiLoading" class="animate-spin">↻</span> {{ isAiLoading ? '分析中' : '強制更新' }}
+                                        <span class="text-2xl">🧠</span>
+                                        <div class="text-xs font-bold opacity-70 uppercase tracking-widest">
+                                            {{ usedProvider ? usedProvider + ' 賽前戰略' : 'AI 教練分析' }}
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span v-if="cacheHit" class="text-[10px] bg-white/10 px-2 py-1 rounded-full backdrop-blur border border-white/10">⚡ Cached</span>
+                                        <button @click="fetchPreWorkoutAdvice(true)" class="text-xs bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg flex items-center gap-1 transition-all active:scale-95" :disabled="isAiLoading">
+                                            <span v-if="isAiLoading" class="animate-spin">↻</span> {{ isAiLoading ? '分析中...' : '更新建議' }}
                                         </button>
                                     </div>
                                 </div>
-                                <div class="text-sm md:text-base leading-relaxed text-slate-200 whitespace-pre-line flex-1" :class="{'animate-pulse': isAiLoading}">{{ dailyBriefing }}</div>
-                                <div v-if="aiErrorMessage" class="mt-3 text-xs text-rose-200 bg-rose-900/40 p-3 rounded border border-rose-500/30">⚠️ {{ aiErrorMessage }}</div>
-                                <div v-if="!apiKey" class="mt-3 text-xs text-orange-300 bg-orange-900/30 p-2 rounded border border-orange-500/30 inline-block">⚠️ 請先至個人設定輸入 API Key</div>
+                                <div class="text-sm md:text-base leading-relaxed opacity-95 whitespace-pre-line flex-1 font-medium" :class="{'animate-pulse': isAiLoading}">{{ dailyBriefing }}</div>
+                                
+                                <div v-if="aiErrorMessage" class="mt-4 text-xs text-rose-100 bg-rose-900/50 p-3 rounded-xl border border-rose-500/30 backdrop-blur">
+                                    ⚠️ {{ aiErrorMessage }}
+                                </div>
+                                <div v-if="!apiKey && !openAiKey" class="mt-4 text-sm font-bold text-white bg-black/30 p-3 rounded-xl border border-white/20 backdrop-blur inline-block">
+                                    👉 請先至個人設定輸入 API Key (Gemini 或 OpenAI)
+                                </div>
                             </div>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/60"><h3 class="text-sm font-bold text-slate-700 mb-4">📉 體重、體脂與 LBM 趨勢</h3><div class="h-64 w-full relative"><canvas id="fitnessChart"></canvas></div></div>
-                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/60"><h3 class="text-sm font-bold text-slate-700 mb-4">💪 訓練容量與用藥</h3><div class="h-64 w-full relative"><canvas id="volumeChart"></canvas></div></div>
+                        <div class="card-panel p-6">
+                            <h3 class="text-sm font-bold text-slate-600 dark:text-slate-300 mb-6 flex items-center gap-2"><span class="text-lg text-primary-500 dark:text-neon-400">📉</span> 體態趨勢</h3>
+                            <div class="h-64 w-full relative"><canvas id="fitnessChart"></canvas></div>
+                        </div>
+                        <div class="card-panel p-6">
+                            <h3 class="text-sm font-bold text-slate-600 dark:text-slate-300 mb-6 flex items-center gap-2"><span class="text-lg text-accent-500 dark:text-blue-400">💪</span> 訓練總量</h3>
+                            <div class="h-64 w-full relative"><canvas id="volumeChart"></canvas></div>
+                        </div>
                     </div>
 
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden">
-                        <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50"><h3 class="font-bold text-slate-700">近期活動紀錄</h3></div>
+                    <div class="card-panel overflow-hidden p-0">
+                        <div class="px-6 py-5 border-b border-slate-100 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50">
+                            <h3 class="font-bold text-slate-800 dark:text-white text-lg">近期紀錄</h3>
+                        </div>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-sm text-left text-slate-600">
-                                <thead class="text-xs text-slate-400 uppercase bg-slate-50 border-b border-slate-100"><tr><th class="px-6 py-3">日期</th><th class="px-6 py-3">部位</th><th class="px-6 py-3 text-center">體重/體脂</th><th class="px-6 py-3 text-center">猛健樂</th><th class="px-6 py-3 text-right">詳細</th></tr></thead>
+                            <table class="w-full text-sm text-left text-slate-600 dark:text-slate-300">
+                                <thead class="text-xs text-slate-400 uppercase bg-slate-50/80 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">
+                                    <tr><th class="px-6 py-3">日期</th><th class="px-6 py-3">部位</th><th class="px-6 py-3 text-center">數值</th><th class="px-6 py-3 text-center">藥物</th><th class="px-6 py-3 text-right">操作</th></tr>
+                                </thead>
                                 <tbody>
-                                    <tr v-if="logs.length === 0"><td colspan="5" class="px-6 py-8 text-center text-slate-400">尚無資料</td></tr>
+                                    <tr v-if="logs.length === 0"><td colspan="5" class="px-6 py-12 text-center text-slate-400">尚無資料，開始你的第一筆紀錄吧！</td></tr>
                                     <template v-for="(log, idx) in logs.slice(0, 10)" :key="idx">
-                                        <tr class="border-b border-slate-50 hover:bg-slate-50 transition-colors cursor-pointer" @click="log.expanded = !log.expanded">
-                                            <td class="px-6 py-4 font-medium">{{ log.date }}</td>
-                                            <td class="px-6 py-4"><span class="px-2 py-1 rounded bg-slate-100 text-slate-600 text-xs font-bold">{{ log.workoutParts || '-' }}</span><span v-if="log.distance > 0" class="ml-2 text-[10px] bg-orange-50 text-orange-500 px-1 rounded border border-orange-100">🏃 {{log.distance}}km</span></td>
-                                            <td class="px-6 py-4 text-center font-mono">{{ log.weight }}kg | {{ log.bodyFat }}%</td>
-                                            <td class="px-6 py-4 text-center"><div v-if="log.mounjaroDose" class="px-2 py-0.5 bg-rose-50 text-rose-500 text-[10px] font-bold rounded-full border border-rose-100 inline-block">💉 <span v-if="log.mounjaroMg">{{ log.mounjaroMg }}mg</span></div><span v-else class="w-3 h-3 rounded-full bg-slate-200 inline-block"></span></td>
-                                            <td class="px-6 py-4 text-right text-teal-600 font-bold text-xs">{{ log.expanded ? '收起 ▲' : '查看 ▼' }}</td>
+                                        <tr class="border-b border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors cursor-pointer" @click="log.expanded = !log.expanded">
+                                            <td class="px-6 py-4 font-medium text-slate-800 dark:text-slate-200">{{ log.date }}</td>
+                                            <td class="px-6 py-4">
+                                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold mr-2">{{ log.workoutParts || '-' }}</span>
+                                                <span v-if="log.distance > 0" class="text-[10px] bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 px-1.5 py-0.5 rounded font-bold">🏃 {{log.distance}}km</span>
+                                            </td>
+                                            <td class="px-6 py-4 text-center font-mono font-medium">{{ log.weight }}kg</td>
+                                            <td class="px-6 py-4 text-center">
+                                                <div v-if="log.mounjaroDose" class="px-2 py-0.5 bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 text-[10px] font-bold rounded-full inline-block">💉 {{ log.mounjaroMg }}mg</div>
+                                                <span v-else class="text-slate-300 dark:text-slate-600 text-xs">•</span>
+                                            </td>
+                                            <td class="px-6 py-4 text-right text-primary-500 dark:text-neon-400 font-bold text-xs">{{ log.expanded ? '收起' : '詳細' }}</td>
                                         </tr>
-                                        <tr v-if="log.expanded" class="bg-slate-50/80 border-b border-slate-100">
-                                            <td colspan="5" class="px-6 py-4">
-                                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <tr v-if="log.expanded" class="bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-700 shadow-inner">
+                                            <td colspan="5" class="px-6 py-6">
+                                                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                                                     <div class="space-y-4">
-                                                        <div v-if="log.duration || log.distance || log.calories" class="flex gap-4 bg-white p-3 rounded-lg border border-orange-100 shadow-sm">
-                                                            <div v-if="log.duration" class="text-xs font-bold text-slate-600">⏱️ {{ log.duration }} 分</div>
-                                                            <div v-if="log.distance" class="text-xs font-bold text-slate-600">🏃 {{ log.distance }} km</div>
-                                                            <div v-if="log.calories" class="text-xs font-bold text-slate-600">🔥 {{ log.calories }} kcal</div>
+                                                        <div v-if="log.duration || log.distance || log.calories" class="flex gap-3 bg-white dark:bg-slate-700 p-4 rounded-2xl shadow-sm border border-orange-100 dark:border-orange-900/30">
+                                                            <div v-if="log.duration" class="text-xs font-bold text-orange-600 dark:text-orange-400 flex flex-col items-center flex-1"><span class="text-xl mb-1">⏱️</span>{{ log.duration }} 分</div>
+                                                            <div v-if="log.distance" class="text-xs font-bold text-orange-600 dark:text-orange-400 flex flex-col items-center flex-1 border-l border-orange-100 dark:border-orange-800"><span class="text-xl mb-1">🏃</span>{{ log.distance }} km</div>
+                                                            <div v-if="log.calories" class="text-xs font-bold text-orange-600 dark:text-orange-400 flex flex-col items-center flex-1 border-l border-orange-100 dark:border-orange-800"><span class="text-xl mb-1">🔥</span>{{ log.calories }} kcal</div>
                                                         </div>
-                                                        <div v-if="log.exerciseList && log.exerciseList.length > 0" class="space-y-2"><h4 class="text-xs font-bold text-slate-400 uppercase">訓練內容</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div v-for="ex in log.exerciseList" class="bg-white p-2 rounded border border-slate-200 text-xs flex justify-between shadow-sm"><span class="font-bold">{{ ex.name }}</span><span class="font-mono text-slate-500">{{ ex.weight }}kg × {{ ex.reps }} × {{ ex.sets }}</span></div></div></div>
+                                                        <div v-if="log.exerciseList && log.exerciseList.length > 0" class="space-y-2">
+                                                            <h4 class="text-xs font-bold text-slate-400 uppercase pl-1">訓練內容</h4>
+                                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                                                <div v-for="ex in log.exerciseList" class="bg-white dark:bg-slate-700 p-3 rounded-xl border border-slate-200 dark:border-slate-600 text-sm flex justify-between shadow-sm">
+                                                                    <span class="font-bold text-slate-700 dark:text-slate-200">{{ ex.name }}</span>
+                                                                    <span class="font-mono text-slate-500 dark:text-slate-400">{{ ex.weight }}kg × {{ ex.reps }}</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                    <div class="space-y-2"><h4 class="text-xs font-bold text-teal-600 uppercase flex items-center gap-1"><span>🤖</span> AI 當時建議</h4><div class="bg-white p-3 rounded-lg border-l-4 border-teal-400 text-xs text-slate-600 leading-relaxed whitespace-pre-line shadow-sm">{{ log.aiFeedback }}</div></div>
+                                                    <div class="space-y-2">
+                                                        <h4 class="text-xs font-bold text-primary-500 dark:text-neon-400 uppercase flex items-center gap-1 pl-1">
+                                                            <span>🤖</span> AI 當時分析 <span v-if="log.aiProvider" class="text-[10px] text-slate-400 ml-1 bg-slate-100 dark:bg-slate-700 px-1.5 rounded">by {{ log.aiProvider }}</span>
+                                                        </h4>
+                                                        <div class="bg-white dark:bg-slate-700 p-4 rounded-2xl border-l-4 border-primary-400 dark:border-neon-400 text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line shadow-sm">
+                                                            {{ log.aiFeedback }}
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </td>
                                         </tr>
@@ -145,97 +281,126 @@
                     </div>
                 </div>
 
-                <div v-show="activeTab === 'log'" class="max-w-5xl mx-auto">
-                    <div class="flex items-center justify-between mb-6"><h2 class="text-2xl font-bold text-slate-800">新增今日紀錄</h2><button @click="switchTab('dashboard')" class="text-slate-400 hover:text-slate-600 text-sm">取消</button></div>
+                <div v-show="activeTab === 'log'" class="max-w-5xl mx-auto animate-fade-in">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-3xl font-bold text-slate-800 dark:text-white">新增今日紀錄</h2>
+                        <button @click="switchTab('dashboard')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm font-medium px-3 py-1 rounded transition-colors">取消</button>
+                    </div>
+                    
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                         <div class="lg:col-span-2 space-y-6">
-                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                                <h3 class="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2"><span>⚖️ 身體數值</span></h3>
+                            <div class="card-panel p-6 border-l-4 border-blue-400 dark:border-blue-500">
+                                <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200 mb-4 flex items-center gap-2"><span class="text-xl">⚖️</span> 身體數值</h3>
                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                    <div><label class="block text-xs font-bold text-slate-400 uppercase mb-1">日期</label><input type="date" v-model="form.date" class="w-full bg-slate-50 border-none rounded-lg py-2 px-3 text-sm outline-none focus:ring-2 focus:ring-teal-500"></div>
-                                    <div class="grid grid-cols-2 gap-2 sm:col-span-2"><div class="stat-input-group"><label class="stat-input-label">體重 (kg)</label><input type="number" step="0.1" v-model="form.weight" class="stat-input-field"></div><div class="stat-input-group"><label class="stat-input-label">體脂 (%)</label><input type="number" step="0.1" v-model="form.bodyFat" class="stat-input-field"></div></div>
-                                    <div class="sm:col-span-3 flex items-center gap-3 bg-indigo-50/50 p-3 rounded-lg border border-indigo-100 mt-1"><span class="text-xs font-bold text-indigo-400 uppercase shrink-0">BMR</span><input type="number" v-model="form.bmr" class="bg-white border-none rounded px-2 py-1 text-sm font-bold text-indigo-600 w-24 outline-none focus:ring-1 focus:ring-indigo-400"></div>
+                                    <div><label class="block text-xs font-bold text-slate-400 uppercase mb-1">日期</label><input type="date" v-model="form.date" class="input-field dark:bg-slate-900 dark:text-white"></div>
+                                    <div class="grid grid-cols-2 gap-3 sm:col-span-2">
+                                        <div class="stat-input-group bg-blue-50 dark:bg-blue-900/20 border-blue-100 dark:border-blue-800"><label class="stat-input-label text-blue-500 dark:text-blue-300">體重 (kg)</label><input type="number" step="0.1" v-model="form.weight" class="stat-input-field text-xl text-blue-700 dark:text-blue-200 bg-transparent"></div>
+                                        <div class="stat-input-group bg-blue-50 dark:bg-blue-900/20 border-blue-100 dark:border-blue-800"><label class="stat-input-label text-blue-500 dark:text-blue-300">體脂 (%)</label><input type="number" step="0.1" v-model="form.bodyFat" class="stat-input-field text-xl text-blue-700 dark:text-blue-200 bg-transparent"></div>
+                                    </div>
+                                    <div class="sm:col-span-3 flex items-center gap-3 bg-indigo-50 dark:bg-indigo-900/30 p-3 rounded-xl border border-indigo-100 dark:border-indigo-800 mt-1">
+                                        <span class="text-sm font-bold text-indigo-500 dark:text-indigo-300 uppercase shrink-0">BMR 試算</span>
+                                        <input type="number" v-model="form.bmr" class="bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-700 rounded-lg px-3 py-1.5 text-base font-black text-indigo-600 dark:text-indigo-300 w-28 outline-none focus:ring-2 focus:ring-indigo-400 text-center">
+                                    </div>
                                 </div>
                             </div>
-                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                                <div class="flex justify-between items-center mb-4"><h3 class="text-sm font-bold text-slate-800">🏋️ 訓練內容</h3><button @click="showCategoryModal = true" class="text-xs bg-slate-100 px-3 py-1.5 rounded text-slate-600 hover:bg-slate-200">⚙️ 編輯選單</button></div>
-                                <div class="mb-4"><label class="block text-xs font-bold text-slate-400 mb-1">主要部位</label><div class="relative"><select v-model="form.workoutParts" class="w-full appearance-none bg-slate-50 border-none text-slate-700 py-3 px-4 rounded-lg font-medium focus:ring-2 focus:ring-teal-500"><option value="" disabled>請選擇...</option><option v-for="opt in categoryList" :key="opt" :value="opt">{{ opt }}</option></select><div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">▼</div></div></div>
-                                <div class="grid grid-cols-3 gap-3 mb-6"><div class="stat-input-group bg-orange-50 border-orange-100"><label class="stat-input-label text-orange-400">時間 (分)</label><input type="number" v-model="form.duration" class="stat-input-field text-orange-600"></div><div class="stat-input-group bg-orange-50 border-orange-100"><label class="stat-input-label text-orange-400">距離 (km)</label><input type="number" step="0.01" v-model="form.distance" class="stat-input-field text-orange-600"></div><div class="stat-input-group bg-orange-50 border-orange-100"><label class="stat-input-label text-orange-400">消耗 (kcal)</label><input type="number" v-model="form.calories" class="stat-input-field text-orange-600"></div></div>
-                                <div class="space-y-3 border-t border-slate-100 pt-4">
-                                    <div class="flex justify-between items-center"><span class="text-xs font-bold text-slate-400">動作明細</span><button @click="addExerciseRow" class="text-xs bg-teal-50 text-teal-600 px-3 py-1 rounded font-bold hover:bg-teal-100 transition-colors">+ 新增動作</button></div>
-                                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2" v-for="(ex, index) in form.exerciseList" :key="index">
-                                        <div class="sm:col-span-5"><input v-model="ex.name" placeholder="動作名稱" class="w-full bg-slate-50 border-b border-slate-200 outline-none py-1 text-sm"></div>
-                                        <div class="grid grid-cols-3 sm:col-span-6 gap-2"><input type="number" v-model="ex.weight" placeholder="kg" class="input-minimal"><input type="number" v-model="ex.reps" placeholder="次" class="input-minimal"><input type="number" v-model="ex.sets" placeholder="組" class="input-minimal"></div>
-                                        <div class="sm:col-span-1 flex justify-end"><button @click="removeExerciseRow(index)" class="text-rose-400 px-2">×</button></div>
+
+                            <div class="card-panel p-6 border-l-4 border-primary-400 dark:border-neon-400">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2"><span class="text-xl">🏋️</span> 訓練內容</h3>
+                                    <button @click="showCategoryModal = true" class="text-xs bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 font-medium hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors">⚙️ 編輯選單</button>
+                                </div>
+                                <div class="mb-6"><label class="block text-xs font-bold text-slate-400 uppercase mb-1">主要部位</label><div class="relative"><select v-model="form.workoutParts" class="input-field font-bold appearance-none dark:bg-slate-900 dark:text-white"><option value="" disabled>請選擇...</option><option v-for="opt in categoryList" :key="opt" :value="opt">{{ opt }}</option></select><div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">▼</div></div></div>
+                                
+                                <div class="grid grid-cols-3 gap-3 mb-6">
+                                    <div class="stat-input-group bg-orange-50 dark:bg-orange-900/20 border-orange-100 dark:border-orange-800"><label class="stat-input-label text-orange-500 dark:text-orange-300">時間 (分)</label><input type="number" v-model="form.duration" class="stat-input-field text-orange-600 dark:text-orange-200 font-black bg-transparent"></div>
+                                    <div class="stat-input-group bg-orange-50 dark:bg-orange-900/20 border-orange-100 dark:border-orange-800"><label class="stat-input-label text-orange-500 dark:text-orange-300">距離 (km)</label><input type="number" step="0.01" v-model="form.distance" class="stat-input-field text-orange-600 dark:text-orange-200 font-black bg-transparent"></div>
+                                    <div class="stat-input-group bg-orange-50 dark:bg-orange-900/20 border-orange-100 dark:border-orange-800"><label class="stat-input-label text-orange-500 dark:text-orange-300">消耗 (kcal)</label><input type="number" v-model="form.calories" class="stat-input-field text-orange-600 dark:text-orange-200 font-black bg-transparent"></div>
+                                </div>
+                                
+                                <div class="space-y-3 border-t border-slate-100 dark:border-slate-700 pt-4">
+                                    <div class="flex justify-between items-center"><span class="text-xs font-bold text-slate-400 uppercase">動作明細 (Sets)</span><button @click="addExerciseRow" class="text-xs bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-300 px-3 py-1.5 rounded-lg font-bold hover:bg-primary-100 dark:hover:bg-primary-900/50 transition-colors">+ 新增動作</button></div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 dark:bg-slate-700/30 p-2 rounded-xl border border-slate-100 dark:border-slate-700" v-for="(ex, index) in form.exerciseList" :key="index">
+                                        <div class="sm:col-span-5"><input v-model="ex.name" placeholder="動作名稱" class="w-full bg-transparent border-b border-slate-300 dark:border-slate-600 focus:border-primary-500 outline-none py-1 text-sm font-medium text-slate-700 dark:text-slate-200"></div>
+                                        <div class="grid grid-cols-3 sm:col-span-6 gap-2"><input type="number" v-model="ex.weight" placeholder="kg" class="input-minimal dark:text-white"><input type="number" v-model="ex.reps" placeholder="次" class="input-minimal dark:text-white"><input type="number" v-model="ex.sets" placeholder="組" class="input-minimal dark:text-white"></div>
+                                        <div class="sm:col-span-1 flex justify-end"><button @click="removeExerciseRow(index)" class="text-rose-400 hover:text-rose-600 px-2">×</button></div>
                                     </div>
                                 </div>
                             </div>
                         </div>
+
                         <div class="space-y-6">
-                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200"><h3 class="text-sm font-bold text-slate-800 mb-4">💊 藥物紀錄</h3><div class="bg-rose-50 p-4 rounded-xl border border-rose-100"><div class="flex items-center justify-between mb-3"><span class="text-sm font-bold text-rose-600">猛健樂 (Mounjaro)</span><label class="relative inline-flex items-center cursor-pointer"><input type="checkbox" v-model="form.mounjaroDose" class="sr-only peer"><div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 peer-checked:bg-rose-500"></div></label></div><div v-if="form.mounjaroDose" class="space-y-3 mt-3"><div><label class="block text-xs font-bold text-rose-400 mb-1">劑量 (mg)</label><input type="number" v-model="form.mounjaroMg" step="0.5" class="w-full bg-white border border-rose-200 rounded-lg p-2 text-sm font-bold text-center"></div><div><label class="block text-xs font-bold text-rose-400 mb-1">副作用</label><textarea v-model="form.mounjaroFeeling" rows="3" class="w-full bg-white border border-rose-200 rounded-lg p-2 text-sm"></textarea></div></div></div></div>
-                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200"><h3 class="text-sm font-bold text-slate-800 mb-2">📝 訓練心得 (RPE)</h3><textarea v-model="form.feeling" rows="4" class="w-full bg-slate-50 border-none rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-slate-300"></textarea></div>
-                            <button @click="submitLog" :disabled="isProcessing" class="w-full py-4 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-bold shadow-lg transition-all active:scale-95 disabled:opacity-70 flex justify-center items-center gap-3 text-lg"><span v-if="isProcessing" class="animate-spin">↻</span><span>{{ isProcessing ? 'Gemini 思考中...' : '儲存紀錄' }}</span></button>
+                            <div class="card-panel p-6 border-l-4 border-rose-400">
+                                <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200 mb-4 flex items-center gap-2"><span class="text-xl">💊</span> 藥物紀錄</h3>
+                                <div class="bg-rose-50 dark:bg-rose-900/20 p-4 rounded-xl border border-rose-100 dark:border-rose-800">
+                                    <div class="flex items-center justify-between mb-3"><span class="text-sm font-bold text-rose-600 dark:text-rose-400">猛健樂</span><label class="relative inline-flex items-center cursor-pointer"><input type="checkbox" v-model="form.mounjaroDose" class="sr-only peer"><div class="w-11 h-6 bg-slate-200 dark:bg-slate-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 transition-all peer-checked:bg-rose-500"></div></label></div>
+                                    <div v-if="form.mounjaroDose" class="space-y-3 mt-3 animate-fade-in">
+                                        <div><label class="block text-xs font-bold text-rose-400 mb-1">劑量 (mg)</label><input type="number" v-model="form.mounjaroMg" step="0.5" class="w-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-700 rounded-lg p-2 text-sm font-bold text-center text-rose-600 dark:text-rose-300 outline-none focus:ring-2 focus:ring-rose-300"></div>
+                                        <div><label class="block text-xs font-bold text-rose-400 mb-1">副作用</label><textarea v-model="form.mounjaroFeeling" rows="3" class="w-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-700 rounded-lg p-2 text-sm dark:text-slate-300 outline-none focus:ring-2 focus:ring-rose-300"></textarea></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-panel p-6"><h3 class="text-sm font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-2"><span class="text-xl">📝</span> 訓練心得</h3><textarea v-model="form.feeling" rows="4" class="input-field resize-none dark:bg-slate-900 dark:text-white" placeholder="紀錄今天的體能狀況..."></textarea></div>
+                            <button @click="submitLog" :disabled="isProcessing" class="w-full py-4 btn-primary rounded-2xl font-black shadow-xl flex justify-center items-center gap-3 text-lg"><span v-if="isProcessing" class="animate-spin">↻</span><span>{{ isProcessing ? 'AI 分析中...' : '儲存紀錄' }}</span></button>
                         </div>
                     </div>
                 </div>
 
-                <div v-show="activeTab === 'plan'" class="max-w-4xl mx-auto">
-                    <h2 class="text-2xl font-bold text-slate-800 mb-6">每週訓練課表</h2>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div v-for="(dayItem, idx) in sortedPlan" :key="dayItem.dayNum" class="bg-white p-5 rounded-xl shadow-sm border-l-4 transition-all hover:shadow-md" :class="dayItem.isToday ? 'border-teal-500 bg-teal-50/20 ring-1 ring-teal-100' : 'border-transparent'"><div class="flex justify-between items-center mb-3"><span class="font-bold text-slate-700 flex items-center gap-2 text-lg">{{ dayItem.label }}<span v-if="dayItem.isToday" class="text-[10px] bg-teal-500 text-white px-2 py-0.5 rounded-full">TODAY</span></span><input v-model="weeklyPlan[dayItem.dayNum].focus" class="text-right bg-transparent border-b border-transparent focus:border-teal-500 text-teal-600 font-bold outline-none w-32" placeholder="訓練重點"></div><textarea v-model="weeklyPlan[dayItem.dayNum].items" rows="2" class="w-full text-sm text-slate-600 bg-slate-50 rounded-lg border-none p-3 focus:ring-2 focus:ring-teal-100 resize-none" placeholder="輸入預計動作"></textarea></div></div>
+                <div v-show="activeTab === 'plan'" class="max-w-4xl mx-auto animate-fade-in">
+                    <h2 class="text-3xl font-black text-slate-800 dark:text-white mb-6 tracking-tight">每週訓練課表</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div v-for="(dayItem, idx) in sortedPlan" :key="dayItem.dayNum" class="card-panel p-5 border-l-4 hover:shadow-xl transition-all duration-300 hover:-translate-y-1" :class="dayItem.isToday ? 'border-primary-500 dark:border-neon-500 bg-primary-50/50 dark:bg-neon-900/20' : 'border-transparent'">
+                            <div class="flex justify-between items-center mb-3"><span class="font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2 text-lg">{{ dayItem.label }}<span v-if="dayItem.isToday" class="text-[10px] bg-primary-500 dark:bg-neon-500 text-white px-2 py-0.5 rounded-full shadow-sm font-bold">TODAY</span></span><input v-model="weeklyPlan[dayItem.dayNum].focus" class="text-right bg-transparent border-b border-transparent focus:border-primary-500 dark:focus:border-neon-400 text-primary-600 dark:text-neon-400 font-bold outline-none w-32 transition-colors" placeholder="訓練重點"></div>
+                            <textarea v-model="weeklyPlan[dayItem.dayNum].items" rows="2" class="w-full text-sm text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/50 rounded-xl border-none p-3 focus:ring-2 focus:ring-primary-200 dark:focus:ring-neon-800 resize-none transition-shadow" placeholder="輸入預計動作"></textarea>
+                        </div>
+                    </div>
                 </div>
 
-                <div v-show="activeTab === 'profile'" class="max-w-3xl mx-auto">
-                    <h2 class="text-2xl font-bold text-slate-800 mb-6">個人檔案設定</h2>
-                    <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 space-y-8">
-                        
-                        <div class="bg-slate-900 text-slate-200 p-6 rounded-xl border border-slate-700 relative overflow-hidden">
-                            <div class="relative z-10 space-y-4">
-                                <div>
-                                    <label class="text-xs font-bold text-teal-400 uppercase tracking-widest flex items-center gap-2"><span>🔑</span> Gemini API Key</label>
-                                    <div class="flex gap-2 mt-2">
-                                        <input :type="showKey ? 'text' : 'password'" v-model="apiKey" placeholder="貼上 API Key (移除時不會自動連線)" class="flex-1 bg-slate-800 border border-slate-600 rounded-lg px-4 py-2 text-sm text-white outline-none focus:border-teal-500">
-                                        <button @click="showKey = !showKey" class="text-xs text-slate-400 hover:text-white px-2">{{ showKey ? '隱藏' : '顯示' }}</button>
-                                    </div>
+                <div v-show="activeTab === 'profile'" class="max-w-3xl mx-auto animate-fade-in">
+                    <h2 class="text-3xl font-black text-slate-800 dark:text-white mb-6 tracking-tight">個人檔案設定</h2>
+                    <div class="card-panel p-8 space-y-8">
+                        <div class="bg-slate-900 dark:bg-black text-slate-200 p-6 rounded-2xl border border-slate-700 relative overflow-hidden shadow-lg">
+                            <div class="relative z-10 space-y-5">
+                                <div class="border-b border-slate-700 pb-4">
+                                    <label class="text-xs font-bold text-teal-400 uppercase tracking-widest flex items-center gap-2 mb-2"><span>✨</span> Gemini 設定 (優先)</label>
+                                    <div class="flex gap-2 mb-2"><input :type="showKey ? 'text' : 'password'" v-model="apiKey" placeholder="Gemini API Key" class="flex-1 bg-slate-800 border border-slate-600 rounded-lg px-4 py-2 text-sm text-white outline-none focus:border-teal-500"><button @click="showKey = !showKey" class="text-xs text-slate-400 px-2">{{ showKey ? '隱藏' : '顯示' }}</button></div>
+                                    <input list="model-options" v-model="apiModel" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-4 py-2 text-sm text-white outline-none focus:border-teal-500" placeholder="Model: gemini-1.5-flash">
+                                    <datalist id="model-options"><option value="gemini-1.5-flash"/><option value="gemini-1.5-flash-002"/><option value="gemini-1.0-pro"/></datalist>
                                 </div>
                                 <div>
-                                    <label class="text-xs font-bold text-teal-400 uppercase tracking-widest flex items-center gap-2"><span>⚙️</span> AI 模型 (優先使用)</label>
-                                    <input list="model-options" v-model="apiModel" class="w-full mt-2 bg-slate-800 border border-slate-600 rounded-lg px-4 py-2 text-sm text-white outline-none focus:border-teal-500" placeholder="gemini-1.5-flash">
-                                    <datalist id="model-options">
-                                        <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
-                                        <option value="gemini-1.5-flash-002">Gemini 1.5 Flash 002</option>
-                                        <option value="gemini-1.0-pro">Gemini 1.0 Pro</option>
-                                    </datalist>
+                                    <label class="text-xs font-bold text-emerald-500 uppercase tracking-widest flex items-center gap-2 mb-2"><span>🤖</span> OpenAI 設定 (備援)</label>
+                                    <div class="flex gap-2 mb-2"><input :type="showKey ? 'text' : 'password'" v-model="openAiKey" placeholder="OpenAI API Key (sk-...)" class="flex-1 bg-slate-800 border border-slate-600 rounded-lg px-4 py-2 text-sm text-white outline-none focus:border-emerald-500"></div>
+                                    <select v-model="openAiModel" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-4 py-2 text-sm text-white outline-none focus:border-emerald-500">
+                                        <option value="gpt-4o-mini">GPT-4o Mini (推薦)</option>
+                                        <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                                        <option value="gpt-4o">GPT-4o</option>
+                                    </select>
                                 </div>
-                                <div class="pt-2 flex justify-end">
-                                    <button @click="saveApiSettings" class="bg-teal-600 hover:bg-teal-500 text-white px-4 py-2 rounded-lg text-sm font-bold transition-colors flex items-center gap-2">
-                                        💾 儲存並驗證連線
-                                    </button>
-                                </div>
+                                <div class="pt-2 flex justify-end"><button @click="saveApiSettings" class="btn-primary px-5 py-2 rounded-lg text-sm font-bold flex items-center gap-2">💾 儲存並驗證連線</button></div>
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                             <div><label class="text-xs font-bold text-slate-400 uppercase mb-1">性別</label><select v-model="profile.gender" @change="autoCalcBMR" class="w-full bg-slate-50 rounded-lg border-none py-3 px-4 outline-none focus:ring-2 focus:ring-teal-500"><option value="male">男 (Male)</option><option value="female">女 (Female)</option></select></div>
-                             <div><label class="text-xs font-bold text-slate-400 uppercase mb-1">年齡</label><input v-model="profile.age" @input="autoCalcBMR" type="number" class="w-full bg-slate-50 rounded-lg border-none py-3 px-4 outline-none focus:ring-2 focus:ring-teal-500"></div>
-                             <div><label class="text-xs font-bold text-slate-400 uppercase mb-1">身高 (cm)</label><input v-model="profile.height" @input="autoCalcBMR" type="number" class="w-full bg-slate-50 rounded-lg border-none py-3 px-4 outline-none focus:ring-2 focus:ring-teal-500"></div>
-                             <div><label class="text-xs font-bold text-slate-400 uppercase mb-1">目前體重 (kg)</label><input v-model="profile.weight" @input="autoCalcBMR" type="number" class="w-full bg-slate-50 rounded-lg border-none py-3 px-4 outline-none focus:ring-2 focus:ring-teal-500"></div>
+                             <div><label class="text-xs font-bold text-slate-400 uppercase mb-1">性別</label><select v-model="profile.gender" @change="autoCalcBMR" class="input-field"><option value="male">男 (Male)</option><option value="female">女 (Female)</option></select></div>
+                             <div><label class="text-xs font-bold text-slate-400 uppercase mb-1">年齡</label><input v-model="profile.age" @input="autoCalcBMR" type="number" class="input-field"></div>
+                             <div><label class="text-xs font-bold text-slate-400 uppercase mb-1">身高 (cm)</label><input v-model="profile.height" @input="autoCalcBMR" type="number" class="input-field"></div>
+                             <div><label class="text-xs font-bold text-slate-400 uppercase mb-1">目前體重 (kg)</label><input v-model="profile.weight" @input="autoCalcBMR" type="number" class="input-field"></div>
                         </div>
-                        <div class="bg-gradient-to-r from-indigo-50 to-indigo-100/50 p-6 rounded-xl border border-indigo-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-                            <div><label class="text-xs font-bold text-indigo-500 uppercase tracking-widest">基礎代謝率 (BMR)</label><div class="text-3xl font-black text-indigo-700 mt-1">{{ profile.bmr }} <span class="text-base font-medium text-indigo-500">kcal/day</span></div></div>
-                            <button @click="autoCalcBMR(true)" class="bg-white text-indigo-600 px-4 py-2 rounded-lg text-sm font-bold shadow-sm hover:bg-indigo-50 transition-colors">強制重算</button>
+                        <div class="bg-gradient-to-r from-indigo-50 to-indigo-100/50 dark:from-indigo-900/30 dark:to-slate-800 p-6 rounded-2xl border border-indigo-100 dark:border-indigo-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div><label class="text-xs font-bold text-indigo-500 dark:text-indigo-400 uppercase tracking-widest">基礎代謝率 (BMR)</label><div class="text-4xl font-black text-indigo-700 dark:text-indigo-300 mt-1 tracking-tight">{{ profile.bmr }} <span class="text-base font-medium text-indigo-500">kcal/day</span></div></div>
+                            <button @click="autoCalcBMR(true)" class="bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:bg-indigo-50 dark:hover:bg-slate-600 transition-colors border border-indigo-100 dark:border-slate-600">強制重算</button>
                         </div>
-                        <div class="border-t border-slate-100 pt-6 flex flex-col sm:flex-row gap-4 items-end">
-                            <div class="flex-1 w-full"><label class="text-[10px] text-slate-400 uppercase font-bold">日期範圍</label><div class="flex gap-2 mt-1"><input type="date" v-model="exportDates.start" class="flex-1 bg-slate-50 rounded-lg border-none text-sm py-2 px-3"><span class="self-center text-slate-300">to</span><input type="date" v-model="exportDates.end" class="flex-1 bg-slate-50 rounded-lg border-none text-sm py-2 px-3"></div></div>
-                            <button @click="exportToExcel" class="w-full sm:w-auto px-6 py-2.5 bg-teal-600 text-white rounded-lg font-bold shadow hover:bg-teal-700">下載報表</button>
+                        <div class="border-t border-slate-100 dark:border-slate-700 pt-8 flex flex-col sm:flex-row gap-4 items-end">
+                            <div class="flex-1 w-full"><label class="text-[10px] text-slate-400 uppercase font-bold">匯出資料</label><div class="flex gap-2 mt-2"><input type="date" v-model="exportDates.start" class="flex-1 bg-slate-50 dark:bg-slate-900 rounded-xl border-none text-sm py-2.5 px-4 text-slate-600 dark:text-slate-300"><span class="self-center text-slate-300">to</span><input type="date" v-model="exportDates.end" class="flex-1 bg-slate-50 dark:bg-slate-900 rounded-xl border-none text-sm py-2.5 px-4 text-slate-600 dark:text-slate-300"></div></div>
+                            <button @click="exportToExcel" class="w-full sm:w-auto px-6 py-2.5 bg-slate-800 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-white rounded-xl font-bold shadow-md transition-all">下載報表</button>
                         </div>
-                        <div class="border-t border-slate-100 pt-6 flex justify-center"><button @click="resetData" class="text-rose-400 hover:text-rose-600 hover:bg-rose-50 px-4 py-2 rounded text-sm flex items-center gap-2"><span>⚠️</span> 清除資料</button></div>
+                        <div class="border-t border-slate-100 dark:border-slate-700 pt-8 flex justify-center"><button @click="resetData" class="text-rose-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 px-6 py-2.5 rounded-xl text-sm font-medium transition-colors flex items-center gap-2"><span>⚠️</span> 清除所有資料 (Reset)</button></div>
                     </div>
                 </div>
             </div>
-            <nav class="md:hidden bg-white border-t border-slate-200 flex justify-around py-2 shrink-0 z-20 pb-safe"><button @click="switchTab('dashboard')" :class="activeTab === 'dashboard' ? 'text-teal-600' : 'text-slate-400'" class="flex flex-col items-center text-[10px] gap-1 w-16"><span class="text-xl">📊</span>總覽</button><button @click="switchTab('plan')" :class="activeTab === 'plan' ? 'text-teal-600' : 'text-slate-400'" class="flex flex-col items-center text-[10px] gap-1 w-16"><span class="text-xl">📅</span>課表</button><button @click="switchTab('log')" class="-mt-6 bg-slate-800 text-white w-12 h-12 rounded-full shadow-lg shadow-slate-300 flex items-center justify-center active:scale-95"><span class="text-xl">+</span></button><button @click="switchTab('profile')" :class="activeTab === 'profile' ? 'text-teal-600' : 'text-slate-400'" class="flex flex-col items-center text-[10px] gap-1 w-16"><span class="text-xl">👤</span>設定</button></nav>
+            <nav class="md:hidden bg-white/90 dark:bg-slate-900/90 backdrop-blur border-t border-slate-200 dark:border-slate-800 flex justify-around py-2 shrink-0 z-20 pb-safe"><button @click="switchTab('dashboard')" :class="activeTab === 'dashboard' ? 'text-primary-600 dark:text-neon-400' : 'text-slate-400'" class="flex flex-col items-center text-[10px] gap-1 w-16"><span class="text-xl">📊</span>總覽</button><button @click="switchTab('plan')" :class="activeTab === 'plan' ? 'text-primary-600 dark:text-neon-400' : 'text-slate-400'" class="flex flex-col items-center text-[10px] gap-1 w-16"><span class="text-xl">📅</span>課表</button><button @click="switchTab('log')" class="-mt-6 bg-gradient-to-r from-primary-600 to-accent-600 dark:from-neon-500 dark:to-blue-600 text-white w-12 h-12 rounded-full shadow-lg shadow-primary-500/30 dark:shadow-neon-500/30 flex items-center justify-center active:scale-95"><span class="text-xl">+</span></button><button @click="switchTab('profile')" :class="activeTab === 'profile' ? 'text-primary-600 dark:text-neon-400' : 'text-slate-400'" class="flex flex-col items-center text-[10px] gap-1 w-16"><span class="text-xl">👤</span>設定</button></nav>
         </main>
 
-        <transition name="modal"><div v-if="showCategoryModal" class="absolute inset-0 bg-slate-900/30 z-50 flex items-center justify-center p-4 backdrop-blur-sm"><div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 space-y-4 transform transition-all"><div class="flex justify-between items-center"><h3 class="text-lg font-bold text-slate-800">編輯訓練選單</h3><button @click="showCategoryModal = false" class="text-slate-400 hover:text-slate-600">✕</button></div><div class="max-h-64 overflow-y-auto space-y-2 border border-slate-100 rounded-xl p-2 bg-slate-50"><div v-for="(cat, idx) in categoryList" :key="idx" class="flex justify-between items-center text-sm bg-white px-3 py-2 rounded border border-slate-100 shadow-sm"><span class="font-medium text-slate-600">{{ cat }}</span><button @click="removeCategory(idx)" class="text-rose-300 hover:text-rose-500 font-bold px-2">×</button></div></div><div class="flex gap-2 pt-2"><input v-model="newCategoryName" placeholder="輸入新類別..." class="flex-1 border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-teal-500"><button @click="addCategory" class="bg-teal-500 hover:bg-teal-600 text-white px-4 py-2 rounded-lg text-sm font-bold transition-colors">新增</button></div></div></div></transition>
+        <transition name="modal"><div v-if="showCategoryModal" class="absolute inset-0 bg-slate-900/40 z-50 flex items-center justify-center p-4 backdrop-blur-sm"><div class="bg-white dark:bg-slate-800 w-full max-w-sm rounded-2xl shadow-2xl p-6 space-y-4 transform transition-all scale-100 border border-slate-100 dark:border-slate-700"><div class="flex justify-between items-center"><h3 class="text-lg font-bold text-slate-800 dark:text-white">編輯訓練選單</h3><button @click="showCategoryModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button></div><div class="max-h-64 overflow-y-auto space-y-2 border border-slate-100 dark:border-slate-700 rounded-xl p-2 bg-slate-50 dark:bg-slate-900/50"><div v-for="(cat, idx) in categoryList" :key="idx" class="flex justify-between items-center text-sm bg-white dark:bg-slate-800 px-3 py-2.5 rounded-lg border border-slate-100 dark:border-slate-700 shadow-sm"><span class="font-medium text-slate-600 dark:text-slate-300">{{ cat }}</span><button @click="removeCategory(idx)" class="text-rose-300 hover:text-rose-500 font-bold px-2">×</button></div></div><div class="flex gap-2 pt-2"><input v-model="newCategoryName" placeholder="輸入新類別..." class="flex-1 border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 dark:text-white rounded-xl px-4 py-2 text-sm outline-none focus:border-primary-500"><button @click="addCategory" class="bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-xl text-sm font-bold transition-colors">新增</button></div></div></div></transition>
     </div>
 
     <script>
@@ -250,11 +415,16 @@
                 const showCategoryModal = ref(false);
                 const newCategoryName = ref('');
                 const showKey = ref(false);
+                const isDarkMode = ref(false); 
                 let weightChartInstance = null;
                 let volumeChartInstance = null;
 
                 const apiKey = ref(''); 
                 const apiModel = ref('gemini-1.5-flash'); 
+                const openAiKey = ref('');
+                const openAiModel = ref('gpt-4o-mini');
+                const usedProvider = ref(''); 
+
                 const profile = ref({ age: 30, height: 175, weight: 70, gender: 'male', bmr: 1650 });
                 const logs = ref([]);
                 const categoryList = ref(['胸部', '背部', '腿部', '肩部', '手臂', '核心', '有氧', 'Switch健身環', '全身']);
@@ -268,101 +438,90 @@
                 const lastAdviceTime = ref(0); 
                 const cacheHit = ref(false); 
 
-                // --- Safe API Logic (No Auto-Trigger on Watch) ---
-                const callGeminiAPI = async (promptText, specificModel = null) => {
-                    if (!apiKey.value) return null;
-                    const cleanKey = apiKey.value.trim();
-                    const modelsToTry = specificModel ? [specificModel] : [apiModel.value, 'gemini-1.5-flash', 'gemini-2.0-flash-exp'];
-                    const uniqueModels = [...new Set(modelsToTry)];
+                const toggleTheme = () => {
+                    isDarkMode.value = !isDarkMode.value;
+                    if (isDarkMode.value) document.documentElement.classList.add('dark');
+                    else document.documentElement.classList.remove('dark');
+                    localStorage.setItem('theme', isDarkMode.value ? 'dark' : 'light');
+                    if(activeTab.value === 'dashboard') nextTick(renderCharts);
+                };
+
+                // --- Unified AI Logic ---
+                const callAI = async (promptText) => {
                     aiErrorMessage.value = '';
-
-                    for (const model of uniqueModels) {
-                        if(!model) continue;
+                    if (apiKey.value) {
                         try {
-                            console.log(`Trying AI Model: ${model}`);
-                            // Adding a small delay to prevent instant burst
-                            await new Promise(r => setTimeout(r, 500));
+                            const cleanKey = apiKey.value.trim();
+                            const modelsToTry = [apiModel.value, 'gemini-1.5-flash', 'gemini-1.0-pro'];
+                            for (const model of [...new Set(modelsToTry)]) {
+                                if(!model) continue;
+                                try {
+                                    await new Promise(r => setTimeout(r, 300));
+                                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${cleanKey}`;
+                                    const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] }) });
+                                    const data = await response.json();
+                                    if (data.error) {
+                                        if (data.error.code === 429) throw new Error(`RATE_LIMIT`);
+                                        if (data.error.code === 404) continue; 
+                                        throw new Error(data.error.message);
+                                    }
+                                    usedProvider.value = 'Gemini';
+                                    return data.candidates[0].content.parts[0].text;
+                                } catch (e) { if(e.message === 'RATE_LIMIT') break; } 
+                            }
+                        } catch (e) { console.warn('Gemini Failed', e); }
+                    }
 
-                            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${cleanKey}`;
-                            const response = await fetch(url, {
+                    if (openAiKey.value) {
+                        try {
+                            const response = await fetch('https://api.openai.com/v1/chat/completions', {
                                 method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+                                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${openAiKey.value.trim()}` },
+                                body: JSON.stringify({ model: openAiModel.value, messages: [{ role: 'user', content: promptText }] })
                             });
                             const data = await response.json();
-                            
-                            if (data.error) {
-                                if (data.error.code === 429) throw new Error(`RATE_LIMIT_EXCEEDED`);
-                                if (data.error.code === 404 || data.error.message.includes('not found')) {
-                                    console.warn(`Model ${model} not found, trying next...`);
-                                    continue;
-                                }
-                                throw new Error(data.error.message);
-                            }
-                            return data.candidates[0].content.parts[0].text;
-                        } catch (error) {
-                            if (error.message === 'RATE_LIMIT_EXCEEDED') {
-                                aiErrorMessage.value = "API 配額已滿 (Rate Limit)，請等待 1-2 分鐘後再試。";
-                                return null; 
-                            }
-                            aiErrorMessage.value = `連線錯誤 (${model}): ${error.message}`;
-                        }
-                    }
+                            if (data.error) throw new Error(data.error.message);
+                            usedProvider.value = 'OpenAI';
+                            return data.choices[0].message.content;
+                        } catch (e) { aiErrorMessage.value = `OpenAI Error: ${e.message}`; }
+                    } else if (apiKey.value) { aiErrorMessage.value = "Gemini 連線失敗且無 OpenAI 備援。"; } else { aiErrorMessage.value = "未設定任何 API Key。"; }
                     return null;
                 };
 
                 const fetchPreWorkoutAdvice = async (force = false) => {
-                    if (!apiKey.value) { dailyBriefing.value = "⚠️ 請至個人設定輸入 Gemini API Key 以啟用真實 AI 教練。"; return; }
-                    
+                    if (!apiKey.value && !openAiKey.value) { dailyBriefing.value = "⚠️ 請至個人設定輸入 API Key 以啟用 AI 教練。"; return; }
                     const now = Date.now();
-                    if (!force && dailyBriefing.value !== '請設定 API Key 以獲取即時 AI 建議...' && (now - lastAdviceTime.value < 30 * 60 * 1000)) {
-                        cacheHit.value = true;
-                        return;
-                    }
-
-                    cacheHit.value = false;
-                    isAiLoading.value = true;
+                    if (!force && dailyBriefing.value !== '請設定 API Key 以獲取即時 AI 建議...' && (now - lastAdviceTime.value < 30 * 60 * 1000)) { cacheHit.value = true; return; }
+                    cacheHit.value = false; isAiLoading.value = true;
                     const todayPlanData = weeklyPlan.value[new Date().getDay()];
                     const recentLogs = logs.value.slice(0, 5).map(l => `${l.date}: ${l.workoutParts} (Vol:${l.volume})`).join('\n');
                     const prompt = `你是一位專業健身教練。我的資料：${profile.value.gender}, ${profile.value.age}歲, ${profile.value.weight}kg, BMR:${profile.value.bmr}。今日(${getNowStr()})課表：${todayPlanData.focus} (${todayPlanData.items})。近期訓練：\n${recentLogs}\n猛健樂使用：${logs.value.find(l => l.mounjaroDose) ? '近期有使用' : '無'}。請給我今日訓練前的具體建議。請用繁體中文。`;
-                    
-                    const result = await callGeminiAPI(prompt);
-                    if (result) {
-                        dailyBriefing.value = result;
-                        lastAdviceTime.value = now;
-                    }
+                    const result = await callAI(prompt);
+                    if (result) { dailyBriefing.value = result; lastAdviceTime.value = now; }
                     isAiLoading.value = false;
                 };
 
                 const generatePostWorkoutFeedback = async (logData) => {
-                    if (!apiKey.value) return "⚠️ 未設定 API Key，無法生成 AI 分析。";
+                    if (!apiKey.value && !openAiKey.value) return "⚠️ 未設定 API Key。";
                     let exerciseDetails = logData.exerciseList.map(e => `${e.name} ${e.weight}kgx${e.reps}x${e.sets}`).join(', ');
                     const prompt = `你是一位專業健身教練。我剛完成訓練。部位：${logData.workoutParts}。動作：${exerciseDetails}。總量：${logData.volume}kg。有氧：${logData.duration}分, ${logData.distance}km, ${logData.calories}kcal。感受：${logData.feeling}。藥物：${logData.mounjaroDose ? `有注射猛健樂 ${logData.mounjaroMg}mg` : '無'}。請分析我的表現並給予未來24小時的飲食與恢復建議。請用繁體中文。`;
-                    return await callGeminiAPI(prompt);
+                    return await callAI(prompt);
                 };
 
-                // Settings: Manual Save & Test
-                const saveApiSettings = async () => {
-                    saveData();
-                    alert('設定已儲存！正在嘗試連線...');
-                    await fetchPreWorkoutAdvice(true);
-                    if(aiErrorMessage.value) alert('連線測試失敗: ' + aiErrorMessage.value);
-                    else alert('連線成功！AI 教練已就緒。');
-                };
-
+                const saveApiSettings = async () => { saveData(); alert('設定已儲存！正在測試連線...'); await fetchPreWorkoutAdvice(true); if(aiErrorMessage.value) alert('連線測試失敗: ' + aiErrorMessage.value); else alert('連線成功！使用核心: ' + usedProvider.value); };
                 const calculateMifflinBMR = (w, h, a, gender) => { let s = gender === 'male' ? 5 : -161; return Math.round((10 * w) + (6.25 * h) - (5 * a) + s); };
                 const autoCalcBMR = (force = false) => { if (!profile.value.bmr || force) { const { weight, height, age, gender } = profile.value; if(weight && height && age) profile.value.bmr = calculateMifflinBMR(weight, height, age, gender); } };
                 const calcBMRForForm = () => { const { height, age, gender } = profile.value; if(form.value.weight && height && age) form.value.bmr = calculateMifflinBMR(form.value.weight, height, age, gender); };
 
                 watch(activeTab, (newVal) => { if(newVal === 'log') { if(form.value.bmr === 0) form.value.bmr = profile.value.bmr; if(logs.value.length === 0) form.value.weight = profile.value.weight; } if(newVal === 'dashboard') { nextTick(renderCharts); } });
-                // Removed watch on apiKey to prevent spam
 
                 const loadData = () => {
-                    const saved = localStorage.getItem('fit-tracker-v15');
+                    const saved = localStorage.getItem('fit-tracker-v19');
                     if (saved) {
                         const data = JSON.parse(saved);
                         profile.value = data.profile || profile.value; weeklyPlan.value = data.weeklyPlan || weeklyPlan.value; logs.value = data.logs || [];
                         apiKey.value = data.apiKey || ''; apiModel.value = data.apiModel || 'gemini-1.5-flash';
+                        openAiKey.value = data.openAiKey || ''; openAiModel.value = data.openAiModel || 'gpt-4o-mini';
                         if(data.categoryList) categoryList.value = data.categoryList;
                         if(data.dailyBriefing) dailyBriefing.value = data.dailyBriefing;
                         if(data.lastAdviceTime) lastAdviceTime.value = data.lastAdviceTime;
@@ -370,16 +529,13 @@
                         sortLogs();
                         if(logs.value.length > 0) { form.value.weight = logs.value[0].weight; form.value.bodyFat = logs.value[0].bodyFat; form.value.bmr = logs.value[0].bmr; }
                     }
+                    const theme = localStorage.getItem('theme');
+                    if(theme === 'dark') { isDarkMode.value = true; document.documentElement.classList.add('dark'); }
                     autoCalcBMR();
-                    // Lazy fetch only if cached
-                    if(apiKey.value && dailyBriefing.value && !dailyBriefing.value.includes("請設定")) {
-                        // Do nothing, use cache
-                    } else if (apiKey.value) {
-                        // Only if strictly needed, but better to let user click to be safe
-                    }
+                    if((apiKey.value || openAiKey.value) && (!dailyBriefing.value || dailyBriefing.value.includes("請設定"))) fetchPreWorkoutAdvice(); 
                 };
 
-                const saveData = () => { localStorage.setItem('fit-tracker-v15', JSON.stringify({ profile: profile.value, weeklyPlan: weeklyPlan.value, logs: logs.value, categoryList: categoryList.value, apiKey: apiKey.value, apiModel: apiModel.value, dailyBriefing: dailyBriefing.value, lastAdviceTime: lastAdviceTime.value })); };
+                const saveData = () => { localStorage.setItem('fit-tracker-v19', JSON.stringify({ profile: profile.value, weeklyPlan: weeklyPlan.value, logs: logs.value, categoryList: categoryList.value, apiKey: apiKey.value, apiModel: apiModel.value, openAiKey: openAiKey.value, openAiModel: openAiModel.value, dailyBriefing: dailyBriefing.value, lastAdviceTime: lastAdviceTime.value })); };
                 const sortLogs = () => { logs.value.sort((a, b) => { const dateA = new Date(a.date); const dateB = new Date(b.date); if (dateA.getTime() !== dateB.getTime()) return dateB - dateA; return (b.timestamp || 0) - (a.timestamp || 0); }); };
                 const addCategory = () => { if(newCategoryName.value.trim()) { categoryList.value.push(newCategoryName.value.trim()); newCategoryName.value = ''; saveData(); } };
                 const removeCategory = (idx) => { if(confirm('確定移除此類別？')) { categoryList.value.splice(idx, 1); saveData(); } };
@@ -391,8 +547,8 @@
                     if(form.value.bmr && form.value.bmr !== profile.value.bmr) { profile.value.bmr = form.value.bmr; profile.value.weight = form.value.weight; }
                     let vol = 0; form.value.exerciseList.forEach(e => vol += (e.weight*e.reps*e.sets));
                     let aiText = await generatePostWorkoutFeedback({ ...form.value, volume: vol });
-                    if (!aiText) aiText = aiErrorMessage.value || "⚠️ AI 連線失敗，請稍後再試。";
-                    const newLog = { ...JSON.parse(JSON.stringify(form.value)), aiFeedback: aiText, timestamp: Date.now(), volume: vol, expanded: false };
+                    if (!aiText) aiText = aiErrorMessage.value || "⚠️ AI 連線失敗，請檢查設定。";
+                    const newLog = { ...JSON.parse(JSON.stringify(form.value)), aiFeedback: aiText, aiProvider: usedProvider.value, timestamp: Date.now(), volume: vol, expanded: false };
                     logs.value.unshift(newLog); saveData();
                     form.value.exerciseList = []; form.value.workoutParts = ''; form.value.feeling = ''; form.value.mounjaroDose = false; form.value.mounjaroMg = ''; form.value.mounjaroFeeling = ''; form.value.duration = ''; form.value.distance = ''; form.value.calories = ''; 
                     isProcessing.value = false; switchTab('dashboard');
@@ -401,18 +557,23 @@
                 const renderCharts = () => {
                     const dataSrc = [...logs.value].reverse().slice(-20);
                     const labels = dataSrc.map(l => l.date.slice(5));
+                    const gridColor = isDarkMode.value ? '#334155' : '#e2e8f0';
+                    const textColor = isDarkMode.value ? '#94a3b8' : '#64748b';
+                    const weightColor = isDarkMode.value ? '#3b82f6' : '#8b5cf6'; 
+                    const fatColor = isDarkMode.value ? '#22d3ee' : '#db2777'; 
+                    
                     const ctx1 = document.getElementById('fitnessChart');
                     if (ctx1) {
                         if (weightChartInstance) weightChartInstance.destroy();
                         const lbmData = dataSrc.map(l => l.weight * (1 - l.bodyFat/100));
-                        weightChartInstance = new Chart(ctx1, { type: 'line', data: { labels: labels, datasets: [ { label: '體重', data: dataSrc.map(l=>l.weight), borderColor: '#94a3b8', backgroundColor: '#94a3b8', yAxisID: 'y', tension: 0.3, pointRadius: 3 }, { label: '體脂%', data: dataSrc.map(l=>l.bodyFat), borderColor: '#14b8a6', backgroundColor: '#14b8a6', yAxisID: 'y1', tension: 0.3, pointRadius: 3 }, { label: 'LBM', data: lbmData, borderColor: '#6366f1', backgroundColor: '#6366f1', yAxisID: 'y', tension: 0.3, borderDash: [5, 5], pointRadius: 0, borderWidth: 2 } ] }, options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'bottom' } }, scales: { y: { type: 'linear', display: true, position: 'left', grid: { display: false } }, y1: { type: 'linear', display: true, position: 'right', grid: { borderDash: [2, 4] } } } } });
+                        weightChartInstance = new Chart(ctx1, { type: 'line', data: { labels: labels, datasets: [ { label: '體重', data: dataSrc.map(l=>l.weight), borderColor: weightColor, backgroundColor: weightColor, yAxisID: 'y', tension: 0.3, pointRadius: 3, borderWidth: 3 }, { label: '體脂%', data: dataSrc.map(l=>l.bodyFat), borderColor: fatColor, backgroundColor: fatColor, yAxisID: 'y1', tension: 0.3, pointRadius: 3, borderWidth: 3 }, { label: 'LBM', data: lbmData, borderColor: '#94a3b8', backgroundColor: '#94a3b8', yAxisID: 'y', tension: 0.3, borderDash: [5, 5], pointRadius: 0, borderWidth: 2 } ] }, options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'bottom', labels: { color: textColor } } }, scales: { y: { type: 'linear', display: true, position: 'left', grid: { display: false, color: gridColor }, ticks: { color: textColor } }, y1: { type: 'linear', display: true, position: 'right', grid: { borderDash: [4, 4], color: gridColor }, ticks: { color: textColor } }, x: { grid: { color: gridColor }, ticks: { color: textColor } } } } });
                     }
                     const ctx2 = document.getElementById('volumeChart');
                     if(ctx2) {
                         if (volumeChartInstance) volumeChartInstance.destroy();
                         const volumes = dataSrc.map(l => { if(l.volume) return l.volume; let v = 0; if(l.exerciseList) l.exerciseList.forEach(e => v += (e.weight*e.reps*e.sets)); return v; });
-                        const bgColors = dataSrc.map(l => l.mounjaroDose ? '#fb7185' : '#cbd5e1');
-                        volumeChartInstance = new Chart(ctx2, { type: 'bar', data: { labels: labels, datasets: [{ label: '訓練總量', data: volumes, backgroundColor: bgColors, borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { display: false } }, x: { grid: { display: false } } } } });
+                        const bgColors = dataSrc.map(l => l.mounjaroDose ? (isDarkMode.value ? '#f43f5e' : '#db2777') : (isDarkMode.value ? '#3b82f6' : '#8b5cf6'));
+                        volumeChartInstance = new Chart(ctx2, { type: 'bar', data: { labels: labels, datasets: [{ label: '訓練總量', data: volumes, backgroundColor: bgColors, borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor } }, x: { grid: { display: false }, ticks: { color: textColor } } } } });
                     }
                 };
 
@@ -428,7 +589,7 @@
                     const ws = XLSX.utils.json_to_sheet(flatData); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Log"); XLSX.writeFile(wb, `Training_${exportDates.value.start}.xlsx`);
                 };
 
-                const resetData = () => { if(confirm('⚠️ 警告：清除後無法復原，確定嗎？')) { if(confirm('再次確認：真的要刪除所有紀錄？')) { localStorage.removeItem('fit-tracker-v15'); location.reload(); } } };
+                const resetData = () => { if(confirm('⚠️ 警告：清除後無法復原，確定嗎？')) { if(confirm('再次確認：真的要刪除所有紀錄？')) { localStorage.removeItem('fit-tracker-v19'); location.reload(); } } };
                 const switchTab = (tab) => { activeTab.value = tab; };
                 const sortedPlan = computed(() => { const order = [1, 2, 3, 4, 5, 6, 0]; const days = ['週日', '週一', '週二', '週三', '週四', '週五', '週六']; return order.map(num => ({ dayNum: num, label: days[num], isToday: num === new Date().getDay() })); });
                 const todayPlan = computed(() => { const todayNum = new Date().getDay(); return weeklyPlan.value[todayNum] || {}; });
@@ -437,7 +598,7 @@
 
                 onMounted(() => { loadData(); if(logs.value.length > 0) nextTick(renderCharts); });
 
-                return { activeTab, isProcessing, isAiLoading, switchTab, profile, weeklyPlan, logs, categoryList, form, sortedPlan, todayPlan, todayDateStr, todayWeekdayStr, dailyBriefing, exportDates, addExerciseRow, removeExerciseRow, submitLog, exportToExcel, resetData, showCategoryModal, newCategoryName, addCategory, removeCategory, autoCalcBMR, calcBMRForForm, apiKey, apiModel, showKey, fetchPreWorkoutAdvice, aiErrorMessage, cacheHit, saveApiSettings };
+                return { activeTab, isProcessing, isAiLoading, switchTab, profile, weeklyPlan, logs, categoryList, form, sortedPlan, todayPlan, todayDateStr, todayWeekdayStr, dailyBriefing, exportDates, addExerciseRow, removeExerciseRow, submitLog, exportToExcel, resetData, showCategoryModal, newCategoryName, addCategory, removeCategory, autoCalcBMR, calcBMRForForm, apiKey, apiModel, openAiKey, openAiModel, showKey, fetchPreWorkoutAdvice, aiErrorMessage, cacheHit, saveApiSettings, isDarkMode, toggleTheme, usedProvider };
             }
         }).mount('#app');
     </script>
